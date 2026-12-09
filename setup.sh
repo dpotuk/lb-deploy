@@ -55,18 +55,42 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now lazybuyer
 
-echo "==> 6/6 Caddy (HTTPS) + файрвол"
-apt-get install -y debian-keyring debian-archive-keyring apt-transport-https
-curl -1sLf 'https://dl.cloudflare.com/cdn-cgi/caddy/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudflare.com/cdn-cgi/caddy/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
-apt-get update -y && apt-get install -y caddy
+echo "==> 6/6 Caddy (HTTPS, прямая установка бинарником) + файрвол"
+if ! command -v caddy >/dev/null 2>&1; then
+  curl -fsSL "https://caddyserver.com/api/download?os=linux&arch=amd64" -o /usr/bin/caddy
+  chmod +x /usr/bin/caddy
+fi
+getent group caddy >/dev/null || groupadd --system caddy
+getent passwd caddy >/dev/null || useradd --system --gid caddy --home-dir /var/lib/caddy --create-home --shell /usr/sbin/nologin caddy
+mkdir -p /etc/caddy /var/lib/caddy
+chown -R caddy:caddy /var/lib/caddy
 cat > /etc/caddy/Caddyfile <<CADDY
 $DOMAIN {
     reverse_proxy 127.0.0.1:8787
 }
 CADDY
+cat > /etc/systemd/system/caddy.service <<UNIT
+[Unit]
+Description=Caddy
+After=network.target
+[Service]
+User=caddy
+Group=caddy
+Environment=HOME=/var/lib/caddy
+ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile
+ExecReload=/usr/bin/caddy reload --config /etc/caddy/Caddyfile --force
+Restart=on-failure
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now caddy
 systemctl restart caddy
-ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+ufw allow 22/tcp >/dev/null 2>&1 || true
+ufw allow 80/tcp >/dev/null 2>&1 || true
+ufw allow 443/tcp >/dev/null 2>&1 || true
+ufw --force enable >/dev/null 2>&1 || true
 
 echo
 echo "================================================================"
