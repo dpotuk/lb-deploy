@@ -27,6 +27,11 @@ npm install --omit=dev
 mkdir -p data
 
 echo "==> 4/6 Конфиг .env"
+# Если токен не передали аргументом, но он уже есть в старом .env — сохраняем его,
+# чтобы повторный запуск setup.sh не сбросил хаб в режим настройки.
+if [[ -z "$BOT_TOKEN" && -f /opt/lazybuyer/.env ]]; then
+  BOT_TOKEN="$(grep -E '^BOT_TOKEN=' /opt/lazybuyer/.env | head -n1 | cut -d= -f2- || true)"
+fi
 cat > /opt/lazybuyer/.env <<ENV
 BOT_TOKEN=$BOT_TOKEN
 ADMIN_IDS=$ADMIN_ID
@@ -53,7 +58,8 @@ Environment=NODE_ENV=production
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
-systemctl enable --now lazybuyer
+systemctl enable lazybuyer
+systemctl restart lazybuyer
 
 echo "==> 6/6 Caddy (HTTPS, прямая установка бинарником) + файрвол"
 if ! command -v caddy >/dev/null 2>&1; then
