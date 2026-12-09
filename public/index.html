@@ -6,7 +6,7 @@
   <title>LazyBuyer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -90,24 +90,57 @@
     </div>
   </section>
 
-  <!-- ===== Настройки ===== -->
+  <!-- ===== Профиль ===== -->
   <section id="settings-view" class="view hidden">
     <header class="bar">
       <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
-      <h1 class="bar-title">Настройки</h1>
+      <h1 class="bar-title">Профиль</h1>
     </header>
     <div class="scroll">
-      <h2 class="sec-title">Оформление</h2>
-      <div class="group-list">
-        <div class="set-block"><div class="t">Тема</div>
-          <div class="seg" id="theme-seg"><button type="button" data-v="auto">Как в Telegram</button><button type="button" data-v="light">Светлая</button><button type="button" data-v="dark">Тёмная</button></div>
+      <!-- Шапка пользователя -->
+      <div class="pf-head">
+        <div class="pf-ava" id="pf-ava">LB</div>
+        <div class="pf-id">
+          <div class="pf-name" id="pf-name">—</div>
+          <div class="pf-handle" id="pf-handle"></div>
         </div>
-        <div class="set-block"><div class="t">Размер текста</div>
-          <div class="seg" id="font-seg"><button type="button" data-v="small">Маленький</button><button type="button" data-v="normal">Стандартный</button><button type="button" data-v="large">Большой</button></div>
-          <div class="preview-text">Так будет выглядеть текст в приложении: King UA 07, лимит $250, статус «Активна».</div>
+        <span class="pf-plan hidden" id="pf-plan"></span>
+      </div>
+
+      <!-- Подписка -->
+      <h2 class="sec-title">Подписка</h2>
+      <div class="group-list">
+        <div class="sub-card">
+          <div class="sub-top">
+            <div class="grow"><div class="sub-plan" id="sub-name">—</div><div class="sub-until" id="sub-until"></div></div>
+            <div class="sub-days hidden" id="sub-days"><b id="sub-days-n">—</b><span id="sub-days-l">дней</span></div>
+          </div>
+          <div class="sub-bar hidden" id="sub-bar"><i></i></div>
+          <div class="usage hidden" id="sub-usage"><i></i></div>
+          <div class="help sub-usage-text" id="sub-usage-text"></div>
+          <button class="btn primary big" id="sub-upgrade">Продлить подписку</button>
         </div>
       </div>
 
+      <!-- Оформление -->
+      <h2 class="sec-title">Оформление</h2>
+      <div class="group-list">
+        <div class="set-block"><div class="t">Цвет акцента</div>
+          <div class="swatches" id="accent-row"></div>
+        </div>
+        <div class="set-block"><div class="t">Тема</div>
+          <div class="seg" id="theme-seg"><button type="button" data-v="auto">Как в Telegram</button><button type="button" data-v="light">Светлая</button><button type="button" data-v="dark">Тёмная</button></div>
+        </div>
+        <div class="set-block"><div class="t">Шрифт</div>
+          <div class="seg" id="fontfam-seg"><button type="button" data-v="onest">Onest</button><button type="button" data-v="inter">Inter</button><button type="button" data-v="manrope">Manrope</button><button type="button" data-v="system">Системный</button></div>
+        </div>
+        <div class="set-block"><div class="t">Размер текста</div>
+          <div class="seg" id="font-seg"><button type="button" data-v="small">Маленький</button><button type="button" data-v="normal">Стандартный</button><button type="button" data-v="large">Большой</button></div>
+          <div class="preview-text" id="preview-text">Так будет выглядеть текст в приложении: King UA 07, лимит $250, статус «Активна».</div>
+        </div>
+      </div>
+
+      <!-- Профили -->
       <h2 class="sec-title">Профили</h2>
       <div class="group-list">
         <label class="set-row" style="cursor:pointer">
@@ -116,6 +149,7 @@
         </label>
       </div>
 
+      <!-- Мой ПК -->
       <h2 class="sec-title">Мой ПК</h2>
       <div class="group-list">
         <div class="set-row"><span class="dot-st" id="pc-dot"></span><div class="grow"><div class="t" id="pc-name">—</div><div class="u" id="pc-status"></div></div></div>
@@ -123,12 +157,12 @@
         <button class="set-row" id="pc-unpair" style="width:100%;text-align:left;color:var(--danger)"><div class="grow"><div class="t">Отключить этот ПК</div></div></button>
       </div>
 
-      <h2 class="sec-title">Подписка</h2>
+      <!-- Аккаунт Telegram -->
+      <h2 class="sec-title">Аккаунт Telegram</h2>
       <div class="group-list">
-        <div class="set-block"><div class="t" id="sub-name">—</div><div class="u help" id="sub-until" style="margin:2px 0 0"></div>
-          <div class="usage hidden" id="sub-usage"><i></i></div><div class="help" id="sub-usage-text" style="margin:6px 0 0"></div>
-        </div>
-        <button class="set-row" id="sub-upgrade" style="width:100%;text-align:left"><div class="grow"><div class="t">Тарифы и продление</div></div></button>
+        <div class="set-row"><div class="grow"><div class="u">Имя</div><div class="t" id="acc-name">—</div></div></div>
+        <div class="set-row"><div class="grow"><div class="u">Имя пользователя</div><div class="t" id="acc-handle">—</div></div></div>
+        <div class="set-row"><div class="grow"><div class="u">ID</div><div class="t mono" id="acc-id">—</div></div></div>
       </div>
 
       <div id="admin-block" class="hidden">

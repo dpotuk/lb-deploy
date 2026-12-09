@@ -164,7 +164,7 @@ function publicMe(u) {
     username: u.username,
     isAdmin: isAdmin(u.id),
     access: access(u),
-    plan: plan ? { id: plan.id, name: plan.name, maxProfiles: maxProfiles(u) } : null,
+    plan: plan ? { id: plan.id, name: plan.name, maxProfiles: maxProfiles(u), periodDays: plan.periodDays || 0 } : null,
     planUntil: u.planUntil || null,
     settings: u.settings || {},
     agent: {
@@ -248,6 +248,8 @@ app.post('/api/me/settings', auth, (req, res) => {
   const s = req.body || {};
   const st = (req.user.settings = req.user.settings || {});
   if (['auto', 'light', 'dark'].includes(s.theme)) st.theme = s.theme;
+  if (['indigo', 'violet', 'blue', 'teal', 'green', 'rose', 'amber'].includes(s.accent)) st.accent = s.accent;
+  if (['onest', 'inter', 'manrope', 'system'].includes(s.font)) st.font = s.font;
   if (['small', 'normal', 'large'].includes(s.fontSize)) st.fontSize = s.fontSize;
   if (typeof s.hiddenProfiles === 'boolean') st.hiddenProfiles = s.hiddenProfiles;
   db.save();

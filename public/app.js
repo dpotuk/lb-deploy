@@ -9,10 +9,24 @@
   let group = '';
   const busy = new Set();
 
-  // ---- оформление: тема и размер текста (хранятся на сервере и в телефоне) ----
+  // ---- оформление: тема, акцент, шрифт и размер текста (хранятся на сервере и в телефоне) ----
   let me = null;
+  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; };
-  const settings = { theme: ls('lb-theme') || 'auto', fontSize: ls('lb-fs') || 'normal', hiddenProfiles: ls('lb-hidden') === '1' };
+  // палитра акцентов: id + превью-цвет для кружка (светлый/тёмный хэндлятся в CSS)
+  const ACCENTS = [
+    { id: 'indigo', c: '#4338f5' }, { id: 'violet', c: '#7c3aed' }, { id: 'blue', c: '#2563eb' },
+    { id: 'teal', c: '#0d9488' }, { id: 'green', c: '#0a8f54' }, { id: 'rose', c: '#e11d48' }, { id: 'amber', c: '#d9730b' },
+  ];
+  const FONTS = ['onest', 'inter', 'manrope', 'system'];
+  const accentOk = (v) => ACCENTS.some((a) => a.id === v);
+  const settings = {
+    theme: ls('lb-theme') || 'auto',
+    accent: accentOk(ls('lb-accent')) ? ls('lb-accent') : 'indigo',
+    font: FONTS.includes(ls('lb-font')) ? ls('lb-font') : 'onest',
+    fontSize: ls('lb-fs') || 'normal',
+    hiddenProfiles: ls('lb-hidden') === '1',
+  };
   function applyTheme() {
     const dark = settings.theme === 'dark' || (settings.theme === 'auto' && !!(tg && tg.colorScheme === 'dark'));
     document.documentElement.classList.toggle('dark', dark);
@@ -21,6 +35,14 @@
       tg && tg.setBackgroundColor && tg.setBackgroundColor(dark ? '#0f1022' : '#f2f3f8');
     } catch (_) {}
   }
+  function applyAccent() {
+    document.documentElement.setAttribute('data-accent', settings.accent);
+  }
+  function applyFontFamily() {
+    const c = document.documentElement.classList;
+    c.remove('font-inter', 'font-manrope', 'font-system');
+    if (settings.font && settings.font !== 'onest') c.add('font-' + settings.font);
+  }
   function applyFont() {
     const c = document.documentElement.classList;
     c.remove('fs-small', 'fs-large');
@@ -28,6 +50,8 @@
     if (settings.fontSize === 'large') c.add('fs-large');
   }
   applyTheme();
+  applyAccent();
+  applyFontFamily();
   applyFont();
   if (tg) {
     try { tg.onEvent('themeChanged', applyTheme); } catch (_) {}
@@ -76,6 +100,8 @@
     if (me.name) $('hello').textContent = `Привет, ${me.name.split(' ')[0]}. Проверим рекламу?`;
     const st = me.settings || {};
     if (st.theme && st.theme !== settings.theme) { settings.theme = st.theme; ls('lb-theme', st.theme); applyTheme(); }
+    if (st.accent && accentOk(st.accent) && st.accent !== settings.accent) { settings.accent = st.accent; ls('lb-accent', st.accent); applyAccent(); }
+    if (st.font && FONTS.includes(st.font) && st.font !== settings.font) { settings.font = st.font; ls('lb-font', st.font); applyFontFamily(); }
     if (st.fontSize && st.fontSize !== settings.fontSize) { settings.fontSize = st.fontSize; ls('lb-fs', st.fontSize); applyFont(); }
     if (typeof st.hiddenProfiles === 'boolean') { settings.hiddenProfiles = st.hiddenProfiles; ls('lb-hidden', st.hiddenProfiles ? '1' : '0'); }
   }
@@ -835,6 +861,8 @@
   function setSegVal(id, v) { $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
   async function saveSettings() {
     ls('lb-theme', settings.theme);
+    ls('lb-accent', settings.accent);
+    ls('lb-font', settings.font);
     ls('lb-fs', settings.fontSize);
     try { await api('/api/me/settings', { method: 'POST', body: settings }); } catch (_) {}
   }
@@ -842,22 +870,95 @@
     const b = e.target.closest('button'); if (!b) return;
     haptic(); settings.theme = b.dataset.v; setSegVal('theme-seg', settings.theme); applyTheme(); saveSettings();
   };
+  $('fontfam-seg').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    haptic(); settings.font = b.dataset.v; setSegVal('fontfam-seg', settings.font); applyFontFamily(); saveSettings();
+  };
   $('font-seg').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     haptic(); settings.fontSize = b.dataset.v; setSegVal('font-seg', settings.fontSize); applyFont(); saveSettings();
   };
+  // ряд акцентных кружков строим один раз
+  $('accent-row').innerHTML = ACCENTS.map((a) => `<button type="button" class="swatch" data-a="${a.id}" style="background:${a.c}" aria-label="${a.id}"></button>`).join('');
+  function markAccent() { $('accent-row').querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.a === settings.accent)); }
+  $('accent-row').onclick = (e) => {
+    const b = e.target.closest('.swatch'); if (!b) return;
+    haptic(); settings.accent = b.dataset.a; markAccent(); applyAccent(); saveSettings();
+  };
   const fmtDate = (t) => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const plural = (n, one, few, many) => {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  };
   const ago = (t) => {
     if (!t) return '';
     const m = Math.round((Date.now() - t) / 60000);
     return m < 1 ? 'только что' : m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : fmtDate(t);
   };
+  // шапку пользователя можно нарисовать сразу из Telegram, не дожидаясь сервера
+  function renderProfileHead() {
+    const name = (me && me.name) || (tgUser && [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')) || 'Пользователь';
+    const handle = (me && me.username) || (tgUser && tgUser.username) || '';
+    const id = (me && me.id) || (tgUser && tgUser.id) || '';
+    $('pf-name').textContent = name;
+    $('pf-handle').textContent = handle ? '@' + handle : (id ? 'ID ' + id : '');
+    const ava = $('pf-ava');
+    const photo = tgUser && tgUser.photo_url;
+    if (photo) { ava.style.backgroundImage = `url("${photo}")`; ava.textContent = ''; }
+    else { ava.style.backgroundImage = ''; ava.textContent = (name.trim()[0] || 'L').toUpperCase(); }
+    $('acc-name').textContent = name;
+    $('acc-handle').textContent = handle ? '@' + handle : '—';
+    $('acc-id').textContent = id || '—';
+  }
+  function renderSubscription() {
+    const pl = me.plan;
+    const active = me.access.active;
+    $('sub-name').textContent = pl ? pl.name : 'Нет тарифа';
+    const planLabel = pl ? pl.name : 'Нет тарифа';
+    $('pf-plan').textContent = me.isAdmin ? 'Админ' : planLabel;
+    $('pf-plan').classList.toggle('hidden', false);
+    $('pf-plan').classList.toggle('off', !active && !me.isAdmin);
+    const days = $('sub-days');
+    days.classList.add('hidden'); days.classList.remove('warn', 'danger');
+    const bar = $('sub-bar'); bar.classList.add('hidden'); bar.classList.remove('warn', 'danger');
+    if (!active && !me.isAdmin) {
+      $('sub-until').textContent = me.access.reason === 'expired' ? 'Подписка закончилась' : 'Подписка не активна';
+    } else if (me.isAdmin) {
+      $('sub-until').textContent = 'Админ — без ограничений';
+    } else if (me.planUntil) {
+      const left = Math.ceil((me.planUntil - Date.now()) / 86400000);
+      $('sub-until').textContent = `Действует до ${fmtDate(me.planUntil)}`;
+      days.classList.remove('hidden');
+      $('sub-days-n').textContent = Math.max(0, left);
+      $('sub-days-l').textContent = plural(Math.max(0, left), 'день', 'дня', 'дней');
+      if (left <= 3) days.classList.add('danger'); else if (left <= 7) days.classList.add('warn');
+      const period = pl && pl.periodDays;
+      if (period) {
+        bar.classList.remove('hidden');
+        bar.firstElementChild.style.width = Math.max(4, Math.min(100, (left / period) * 100)) + '%';
+        if (left <= 3) bar.classList.add('danger'); else if (left <= 7) bar.classList.add('warn');
+      }
+    } else {
+      $('sub-until').textContent = pl ? 'Бессрочно' : 'Выбери тариф, чтобы открывать профили';
+    }
+    const max = pl ? pl.maxProfiles : 0;
+    $('sub-usage').classList.toggle('hidden', !max);
+    if (max) $('sub-usage').firstElementChild.style.width = Math.min(100, (me.profilesUsed / max) * 100) + '%';
+    $('sub-usage-text').textContent = max ? `Профилей: ${me.profilesUsed} из ${max}` : pl ? 'Профили без лимита' : '';
+    $('sub-upgrade').textContent = active && !me.isAdmin && me.planUntil ? 'Продлить подписку' : 'Тарифы и продление';
+  }
   async function showSettings() {
     show('settings');
     setSegVal('theme-seg', settings.theme);
+    setSegVal('fontfam-seg', settings.font);
     setSegVal('font-seg', settings.fontSize);
+    markAccent();
     $('hidden-toggle').checked = !!settings.hiddenProfiles;
+    renderProfileHead();
     try { await refreshMe(); } catch (_) {}
+    renderProfileHead();
     $('hidden-toggle').checked = !!settings.hiddenProfiles;
     const a = me.agent;
     $('pc-dot').classList.toggle('on', a.online);
@@ -865,13 +966,7 @@
     $('pc-status').textContent = !a.paired ? 'Подключи агента, чтобы видеть профили' : a.online ? `В сети${a.version ? ' · агент ' + a.version : ''}` : `Не в сети${a.lastSeen ? ', был ' + ago(a.lastSeen) : ''}`;
     $('pc-unpair').classList.toggle('hidden', !a.paired);
     $('pc-pair').querySelector('.t').textContent = a.paired ? 'Подключить другой ПК' : 'Подключить ПК';
-    const pl = me.plan;
-    $('sub-name').innerHTML = pl ? `Тариф ${esc(pl.name)}` : 'Нет тарифа';
-    $('sub-until').textContent = !me.access.active ? 'Подписка не активна' : me.isAdmin ? 'Админ — без ограничений' : me.planUntil ? `Действует до ${fmtDate(me.planUntil)}` : 'Без срока';
-    const max = pl ? pl.maxProfiles : 0;
-    $('sub-usage').classList.toggle('hidden', !max);
-    if (max) $('sub-usage').firstElementChild.style.width = Math.min(100, (me.profilesUsed / max) * 100) + '%';
-    $('sub-usage-text').textContent = max ? `Профилей: ${me.profilesUsed} из ${max}` : pl ? 'Профили без лимита' : '';
+    renderSubscription();
     $('admin-block').classList.toggle('hidden', !me.isAdmin);
     $('about').textContent = `LazyBuyer · ID ${me.id}`;
   }

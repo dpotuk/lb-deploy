@@ -41,6 +41,27 @@ html.dark {
   color-scheme: dark;
 }
 
+/* ---------- акцентные палитры (выбираются в Профиле) ---------- */
+html[data-accent="indigo"]        { --brand: #4338f5; --brand-soft: #ecebff; }
+html[data-accent="indigo"].dark   { --brand: #7b73ff; --brand-soft: #2a2860; }
+html[data-accent="violet"]        { --brand: #7c3aed; --brand-soft: #efe7fe; }
+html[data-accent="violet"].dark   { --brand: #a78bfa; --brand-soft: #2e2552; }
+html[data-accent="blue"]          { --brand: #2563eb; --brand-soft: #e4edfe; }
+html[data-accent="blue"].dark     { --brand: #60a5fa; --brand-soft: #1d2d52; }
+html[data-accent="teal"]          { --brand: #0d9488; --brand-soft: #d4f2ee; }
+html[data-accent="teal"].dark     { --brand: #2dd4bf; --brand-soft: #0f3a36; }
+html[data-accent="green"]         { --brand: #0a8f54; --brand-soft: #dcf4e8; }
+html[data-accent="green"].dark    { --brand: #34d399; --brand-soft: #103524; }
+html[data-accent="rose"]          { --brand: #e11d48; --brand-soft: #fde3e9; }
+html[data-accent="rose"].dark     { --brand: #fb7185; --brand-soft: #3f1620; }
+html[data-accent="amber"]         { --brand: #d9730b; --brand-soft: #fcebcf; }
+html[data-accent="amber"].dark    { --brand: #f7a93a; --brand-soft: #3a2a10; }
+
+/* ---------- семейство шрифта (выбирается в Профиле) ---------- */
+html.font-inter   { --font: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+html.font-manrope { --font: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+html.font-system  { --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { font-size: 16px; }
 html.fs-small { font-size: 14.5px; }
@@ -288,3 +309,36 @@ svg { width: 22px; height: 22px; flex: none; }
 .pair-m.on .chev { color: var(--brand); opacity: 1; }
 .pair-m .soon { font-size: .68rem; font-weight: 700; color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, transparent); padding: 1px 7px; border-radius: 999px; vertical-align: middle; margin-left: 4px; }
 .panel-note { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; color: var(--muted); font-size: .9rem; line-height: 1.5; margin-top: 10px; }
+
+/* ---------- Профиль: шапка пользователя ---------- */
+.pf-head { display: flex; align-items: center; gap: 13px; padding: 16px 4px 6px; }
+.pf-ava { width: 56px; height: 56px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; color: var(--brand-ink); background: var(--brand); background-size: cover; background-position: center; overflow: hidden; }
+.pf-id { flex: 1; min-width: 0; }
+.pf-name { font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-handle { color: var(--muted); font-size: .875rem; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-plan { flex: none; align-self: flex-start; margin-top: 4px; font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.pf-plan.off { background: var(--danger-soft); color: var(--danger); }
+
+/* ---------- Профиль: карточка подписки ---------- */
+.sub-card { padding: 16px; }
+.sub-top { display: flex; align-items: center; gap: 12px; }
+.sub-plan { font-weight: 700; font-size: 1.125rem; letter-spacing: -.01em; }
+.sub-until { color: var(--muted); font-size: .8438rem; margin-top: 2px; }
+.sub-days { flex: none; text-align: center; min-width: 58px; padding: 8px 10px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); line-height: 1.05; }
+.sub-days b { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sub-days span { font-size: .6875rem; font-weight: 600; opacity: .85; }
+.sub-days.warn { background: var(--warn-soft); color: var(--warn); }
+.sub-days.danger { background: var(--danger-soft); color: var(--danger); }
+.sub-bar { height: 7px; border-radius: 4px; background: var(--bg); overflow: hidden; margin-top: 14px; }
+.sub-bar i { display: block; height: 100%; border-radius: 4px; background: var(--brand); transition: width .4s ease; }
+.sub-bar.warn i { background: var(--warn); }
+.sub-bar.danger i { background: var(--danger); }
+.sub-usage-text { margin: 8px 4px 0; }
+.sub-card .btn.big { margin-top: 14px; }
+
+/* ---------- Профиль: выбор акцента ---------- */
+.swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.swatch::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; transition: border-color .15s; }
+.swatch.on::after { border-color: var(--text); }
+.swatch.on::before { content: ""; position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
