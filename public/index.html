@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>LazyBuyer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Иконки -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <rect x="2" y="2" width="44" height="44" rx="14" fill="var(--brand)" />
+        <path d="M11 30v-6a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+        <path d="M9 30h30v4a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="#fff" />
+        <path d="M14 15.5l6-4.5 5 3 9-6" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="34" cy="8" r="2.6" fill="var(--sun)" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7.5 14h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+      <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== Экран 1: выбор антидетекта ===== -->
+  <section id="home-view" class="view hidden">
+    <header class="hero">
+      <div class="brand">
+        <svg class="logo"><use href="#i-logo"/></svg>
+        <div>
+          <div class="brand-name">Lazy<span>Buyer</span></div>
+          <div id="hello" class="hello">Реклама под контролем, даже с дивана</div>
+        </div>
+        <button id="home-refresh" class="icon-btn" aria-label="Обновить"><svg><use href="#i-refresh"/></svg></button>
+        <button id="home-settings" class="icon-btn" aria-label="Настройки"><svg><use href="#i-gear"/></svg></button>
+      </div>
+      <div id="home-summary" class="summary"></div>
+    </header>
+    <div class="scroll" id="home-list"></div>
+  </section>
+
+  <!-- ===== Загрузка ===== -->
+  <section id="boot-view" class="view">
+    <div class="center-screen" style="margin:auto">
+      <svg class="logo big"><use href="#i-logo"/></svg>
+      <p id="boot-text" class="lead">Загружаю…</p>
+    </div>
+  </section>
+
+  <!-- ===== Инвайт-код ===== -->
+  <section id="invite-view" class="view hidden">
+    <form id="invite-form" class="scroll center-screen">
+      <svg class="logo big"><use href="#i-logo"/></svg>
+      <h1>Lazy<span style="color:var(--brand)">Buyer</span></h1>
+      <p class="lead">Твои антидетекты в телефоне: профили, Ads Manager, куки и прокси. Сейчас доступ по приглашениям.</p>
+      <input id="invite-input" class="input code-input" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" />
+      <button class="btn primary big" type="submit" id="invite-submit">Активировать</button>
+      <p id="invite-note" class="help small"></p>
+    </form>
+  </section>
+
+  <!-- ===== Подключение компьютера ===== -->
+  <section id="pair-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" id="pair-back" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 class="bar-title">Подключи компьютер</h1>
+    </header>
+    <div class="scroll">
+      <p class="help" style="margin:14px 4px 4px">Телефон управляет антидетектами на компьютере через маленький агент. Токены антидетектов остаются только на твоём компьютере.</p>
+      <h2 class="sec-title">Твоя система</h2>
+      <div class="seg" id="pair-os"><button type="button" data-os="win" class="on">Windows</button><button type="button" data-os="mac">macOS</button></div>
+      <h2 class="sec-title">Способ подключения</h2>
+      <div class="group-list" id="pair-methods"></div>
+      <div id="pair-detail"></div>
+    </div>
+  </section>
+
+  <!-- ===== Настройки ===== -->
+  <section id="settings-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 class="bar-title">Настройки</h1>
+    </header>
+    <div class="scroll">
+      <h2 class="sec-title">Оформление</h2>
+      <div class="group-list">
+        <div class="set-block"><div class="t">Тема</div>
+          <div class="seg" id="theme-seg"><button type="button" data-v="auto">Как в Telegram</button><button type="button" data-v="light">Светлая</button><button type="button" data-v="dark">Тёмная</button></div>
+        </div>
+        <div class="set-block"><div class="t">Размер текста</div>
+          <div class="seg" id="font-seg"><button type="button" data-v="small">Маленький</button><button type="button" data-v="normal">Стандартный</button><button type="button" data-v="large">Большой</button></div>
+          <div class="preview-text">Так будет выглядеть текст в приложении: King UA 07, лимит $250, статус «Активна».</div>
+        </div>
+      </div>
+
+      <h2 class="sec-title">Профили</h2>
+      <div class="group-list">
+        <label class="set-row" style="cursor:pointer">
+          <div class="grow"><div class="t">Открывать без окна на ПК</div><div class="u">Профиль работает в фоне, видно его только в телефоне. Уже открытые на ПК профили не прячутся.</div></div>
+          <input type="checkbox" id="hidden-toggle" class="switch" />
+        </label>
+      </div>
+
+      <h2 class="sec-title">Мой ПК</h2>
+      <div class="group-list">
+        <div class="set-row"><span class="dot-st" id="pc-dot"></span><div class="grow"><div class="t" id="pc-name">—</div><div class="u" id="pc-status"></div></div></div>
+        <button class="set-row" id="pc-pair" style="width:100%;text-align:left"><div class="grow"><div class="t">Подключить другой ПК</div><div class="u">Новая строка подключения для агента</div></div></button>
+        <button class="set-row" id="pc-unpair" style="width:100%;text-align:left;color:var(--danger)"><div class="grow"><div class="t">Отключить этот ПК</div></div></button>
+      </div>
+
+      <h2 class="sec-title">Подписка</h2>
+      <div class="group-list">
+        <div class="set-block"><div class="t" id="sub-name">—</div><div class="u help" id="sub-until" style="margin:2px 0 0"></div>
+          <div class="usage hidden" id="sub-usage"><i></i></div><div class="help" id="sub-usage-text" style="margin:6px 0 0"></div>
+        </div>
+        <button class="set-row" id="sub-upgrade" style="width:100%;text-align:left"><div class="grow"><div class="t">Тарифы и продление</div></div></button>
+      </div>
+
+      <div id="admin-block" class="hidden">
+        <h2 class="sec-title">Управление</h2>
+        <div class="group-list"><button class="set-row" id="open-admin" style="width:100%;text-align:left"><div class="grow"><div class="t">Админ-панель</div><div class="u">Пользователи, подписки, инвайты, онлайн</div></div></button></div>
+      </div>
+      <p class="help small" style="margin-top:20px" id="about">LazyBuyer</p>
+    </div>
+  </section>
+
+  <!-- ===== Подписка / тарифы ===== -->
+  <section id="paywall-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" id="paywall-back" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 class="bar-title">Тарифы</h1>
+    </header>
+    <div class="scroll">
+      <div id="paywall-reason"></div>
+      <div id="paywall-plans"></div>
+      <p class="help" id="paywall-contact"></p>
+    </div>
+  </section>
+
+  <!-- ===== Экран 2: вход в антидетект ===== -->
+  <section id="login-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 id="login-title" class="bar-title">Вход</h1>
+    </header>
+    <form id="login-form" class="scroll login">
+      <div class="login-logo" id="login-logo"></div>
+      <label id="login-label" class="field-label" for="login-token"></label>
+      <div class="token-row">
+        <input id="login-token" class="input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь токен" />
+        <button type="button" id="login-eye" class="icon-btn soft" aria-label="Показать токен"><svg><use href="#i-eye"/></svg></button>
+      </div>
+      <button type="button" id="login-paste" class="btn ghost">Вставить из буфера</button>
+      <p id="login-help" class="help"></p>
+      <button id="login-submit" class="btn primary big" type="submit">Войти</button>
+      <p class="help small">Токен хранится только на твоём ПК, в папке data.</p>
+    </form>
+  </section>
+
+  <!-- ===== Экран 3: профили выбранного браузера ===== -->
+  <section id="list-view" class="view hidden">
+    <header class="bar tall">
+      <div class="bar-row">
+        <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+        <h1 id="list-title" class="bar-title">Профили</h1>
+        <span id="ads-status" class="pill">…</span>
+        <button id="import-btn" class="icon-btn hidden" aria-label="Импорт аккаунтов"><svg><use href="#i-plus"/></svg></button>
+        <button id="refresh" class="icon-btn" aria-label="Обновить"><svg><use href="#i-refresh"/></svg></button>
+        <button id="logout" class="icon-btn" aria-label="Выйти из аккаунта"><svg><use href="#i-logout"/></svg></button>
+      </div>
+      <div class="search">
+        <svg><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Имя, номер, группа, тег, IP" autocomplete="off" />
+      </div>
+      <div id="groups" class="chips"></div>
+      <div id="browsers" class="hidden"></div>
+    </header>
+    <div class="scroll">
+      <div id="notes"></div>
+      <div id="profiles" class="group-list profiles"></div>
+      <div id="list-empty" class="empty hidden"></div>
+      <div class="fab-space"></div>
+    </div>
+    <button id="fab" class="fab hidden" aria-label="Новый профиль"><svg><use href="#i-plus"/></svg><span>Профиль</span></button>
+  </section>
+
+  <!-- ===== Экран 4: создание / редактирование профиля ===== -->
+  <section id="form-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 id="form-title" class="bar-title">Новый профиль</h1>
+    </header>
+    <form id="pform" class="scroll form" autocomplete="off">
+      <h2 class="sec-title">Основное</h2>
+      <div class="group-list fields">
+        <label class="f"><span>Название</span><input class="input" name="name" placeholder="Например, King UA 01" maxlength="100" /></label>
+        <label class="f" id="f-group"><span id="f-group-label">Группа</span>
+          <select class="input" name="groupId" id="group-select"></select>
+        </label>
+        <label class="f hidden" id="f-newgroup"><span>Новая группа</span><input class="input" name="newGroup" placeholder="Название группы" maxlength="100" /></label>
+        <div class="f" id="f-os"><span>Система</span>
+          <div class="seg" id="os-seg">
+            <button type="button" data-os="windows" class="on">Windows</button>
+            <button type="button" data-os="mac">macOS</button>
+            <button type="button" data-os="android">Android</button>
+          </div>
+        </div>
+        <label class="f" id="f-tags"><span>Теги</span><input class="input" name="tags" placeholder="king, farm" /></label>
+        <label class="f"><span>Заметка</span><textarea class="input" name="notes" rows="2" placeholder="Лимит, BM, статус…"></textarea></label>
+      </div>
+
+      <h2 class="sec-title">Аккаунт Facebook</h2>
+      <div class="group-list fields">
+        <label class="f"><span>Логин</span><input class="input" name="login" placeholder="Почта, телефон или ID" autocapitalize="off" /></label>
+        <label class="f"><span>Пароль</span><input class="input" name="password" type="password" autocapitalize="off" /></label>
+        <label class="f"><span>2FA-ключ</span><input class="input mono" name="twofa" placeholder="Секрет из Authenticator" autocapitalize="characters" /></label>
+      </div>
+      <p class="help" id="acc-hint"></p>
+
+      <h2 class="sec-title">Прокси</h2>
+      <div class="group-list fields">
+        <div class="f"><span>Тип</span>
+          <div class="seg" id="ptype-seg">
+            <button type="button" data-pt="http" class="on">HTTP</button>
+            <button type="button" data-pt="socks5">SOCKS5</button>
+          </div>
+        </div>
+        <label class="f"><span>Строка прокси</span><input class="input mono" name="proxy" id="proxy-input" autocapitalize="off" spellcheck="false" placeholder="host:port:login:pass" /></label>
+      </div>
+      <p class="help" id="proxy-hint">Подойдёт любой формат: host:port:login:pass, login:pass@host:port или socks5://… Тип из строки важнее переключателя.</p>
+
+      <h2 class="sec-title">Куки</h2>
+      <div class="group-list fields">
+        <label class="f"><textarea class="input mono" name="cookies" id="cookies-input" rows="4" spellcheck="false" placeholder="JSON из Cookie-Editor или cookies.txt"></textarea></label>
+        <div class="f row-btns">
+          <button type="button" class="btn ghost" id="cookies-paste">Вставить</button>
+          <label class="btn ghost">Из файла<input type="file" id="cookies-file" accept=".json,.txt,application/json,text/plain" hidden /></label>
+        </div>
+      </div>
+      <p class="help" id="cookies-hint"></p>
+
+      <h2 class="sec-title">Стартовая страница</h2>
+      <div class="group-list fields">
+        <label class="f"><input class="input" name="startUrl" id="starturl-input" inputmode="url" autocapitalize="off" spellcheck="false" /></label>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn primary big" type="submit" id="pform-submit">Создать профиль</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Импорт аккаунтов ===== -->
+  <section id="import-view" class="view hidden">
+    <header class="bar">
+      <button class="icon-btn back-btn" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <h1 class="bar-title">Импорт аккаунтов</h1>
+    </header>
+    <div class="scroll form">
+      <p class="help">Вставь выгрузку с аккаунтами, прикрепи файл или дай ссылку. Понимает .txt, .csv, .json, Excel (.xlsx), Word (.docx), Google Docs/Sheets. Куки, прокси, 2FA и токен распознаются сами.</p>
+      <div class="group-list fields">
+        <label class="f"><textarea class="input mono" id="imp-text" rows="4" spellcheck="false" placeholder="Вставь строки аккаунтов или JSON с куки…"></textarea></label>
+        <div class="f row-btns">
+          <label class="btn ghost">Из файла<input type="file" id="imp-file" accept=".txt,.csv,.json,.xlsx,.docx" hidden /></label>
+          <button type="button" class="btn ghost" id="imp-paste">Вставить</button>
+        </div>
+        <label class="f"><span>Или ссылка</span><input class="input mono" id="imp-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Google Docs / Sheets или прямая ссылка на файл" /></label>
+      </div>
+      <div id="imp-filename" class="help small"></div>
+      <button class="btn primary big" id="imp-scan" type="button">Распознать</button>
+
+      <div id="imp-result" class="hidden">
+        <h2 class="sec-title">Распознано <span id="imp-count"></span></h2>
+        <label class="f" id="imp-proxy-wrap"><span>Прокси на все без прокси</span><input class="input mono" id="imp-proxy" autocapitalize="off" spellcheck="false" placeholder="host:port:login:pass (необязательно)" /></label>
+        <div id="imp-list" class="group-list"></div>
+        <div class="form-actions">
+          <button class="btn primary big" id="imp-create" type="button">Создать профили</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Экран 5: живой браузер профиля ===== -->
+  <section id="viewer-view" class="view hidden">
+    <header class="vbar">
+      <button id="v-back" class="icon-btn" aria-label="К профилям"><svg><use href="#i-close"/></svg></button>
+      <form id="url-form" class="url-form">
+        <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Адрес или поиск" />
+      </form>
+      <button id="v-tabs" class="icon-btn tabs-btn" aria-label="Вкладки"><span id="tab-count">1</span></button>
+    </header>
+
+    <div id="stage" class="stage">
+      <img id="screen" alt="" draggable="false" />
+      <div id="v-status" class="v-status">Подключаюсь…</div>
+      <button id="fit-hint" class="btn primary fit-hint hidden">Подогнать окно под телефон</button>
+    </div>
+
+    <div id="keys" class="keys hidden">
+      <button data-key="Escape">Esc</button>
+      <button data-key="Tab">Tab</button>
+      <button data-key="SelectAll">Выделить всё</button>
+      <button data-key="Backspace">⌫</button>
+      <button data-key="Enter">⏎</button>
+      <button id="paste">Вставить</button>
+    </div>
+
+    <footer class="vtools">
+      <button id="t-back" aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+      <button id="t-fwd" aria-label="Вперёд"><svg><use href="#i-fwd"/></svg></button>
+      <button id="t-reload" aria-label="Обновить"><svg><use href="#i-refresh"/></svg></button>
+      <button id="t-kbd" aria-label="Клавиатура"><svg><use href="#i-kbd"/></svg></button>
+      <button id="t-zoom" aria-label="Масштаб">1×</button>
+      <button id="t-quick" aria-label="Меню"><svg><use href="#i-more"/></svg></button>
+      <input id="kbd" class="kbd-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    </footer>
+  </section>
+
+  <!-- ===== Шторка ===== -->
+  <div id="sheet-bg" class="sheet-bg hidden"></div>
+  <div id="sheet" class="sheet hidden" role="dialog">
+    <div class="grabber"></div>
+    <div class="sheet-head"><b id="sheet-title"></b><button id="sheet-close" class="icon-btn" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

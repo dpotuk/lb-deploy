@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>LazyBuyer · Админка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 48 48">
+        <rect x="2" y="2" width="44" height="44" rx="14" fill="var(--brand)" />
+        <path d="M11 30v-6a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+        <path d="M9 30h30v4a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="#fff" />
+        <path d="M14 15.5l6-4.5 5 3 9-6" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="34" cy="8" r="2.6" fill="var(--sun)" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="login" class="a-login hidden">
+    <svg class="logo big"><use href="#i-logo"/></svg>
+    <h1>Админка LazyBuyer</h1>
+    <p id="login-text">Отправь боту команду <b>/admin</b> — он пришлёт одноразовую ссылку для входа.</p>
+  </div>
+
+  <div id="app" class="a-shell hidden">
+    <aside class="a-nav">
+      <div class="a-brand"><svg class="logo"><use href="#i-logo"/></svg><div><b>Lazy<span>Buyer</span></b><small>Админка</small></div></div>
+      <nav id="nav">
+        <button data-tab="overview" class="on">Обзор</button>
+        <button data-tab="users">Пользователи</button>
+        <button data-tab="invites">Инвайты</button>
+        <button data-tab="plans">Тарифы</button>
+        <button data-tab="broadcast">Рассылка</button>
+        <button data-tab="settings">Настройки</button>
+        <button data-tab="log">Журнал</button>
+      </nav>
+      <a class="a-back" href="/" id="to-app">← В приложение</a>
+    </aside>
+
+    <main class="a-main">
+      <!-- Обзор -->
+      <section data-pane="overview">
+        <div class="a-head"><h1>Обзор</h1><span class="live"><i></i>обновляется сам</span></div>
+        <div class="tiles" id="tiles"></div>
+        <div class="a-grid">
+          <div class="panel"><h2>Бесплатные места</h2><div id="free-box"></div></div>
+          <div class="panel"><h2>Активные по тарифам</h2><div id="plans-box"></div></div>
+        </div>
+        <div class="panel"><h2>Новые пользователи</h2><div id="recent-box" class="u-list"></div></div>
+      </section>
+
+      <!-- Пользователи -->
+      <section data-pane="users" class="hidden">
+        <div class="a-head"><h1>Пользователи</h1><span class="muted" id="users-total"></span></div>
+        <div class="toolbar">
+          <div class="search"><svg><use href="#i-search"/></svg><input id="u-q" type="search" placeholder="Имя, @username, ID, инвайт, ПК" /></div>
+          <div class="chips" id="u-filter">
+            <button class="chip active" data-f="all">Все</button>
+            <button class="chip" data-f="online">Онлайн</button>
+            <button class="chip" data-f="active">С подпиской</button>
+            <button class="chip" data-f="expired">Без подписки</button>
+            <button class="chip" data-f="noagent">Без ПК</button>
+            <button class="chip" data-f="free">Бесплатные</button>
+            <button class="chip" data-f="banned">Заблокированы</button>
+          </div>
+        </div>
+        <div class="panel flush"><div id="users-box" class="u-list"></div></div>
+        <div class="pager" id="u-pager"></div>
+      </section>
+
+      <!-- Инвайты -->
+      <section data-pane="invites" class="hidden">
+        <div class="a-head"><h1>Инвайты</h1><span class="muted" id="inv-free"></span></div>
+        <form class="panel form-grid" id="inv-form">
+          <h2>Новые коды</h2>
+          <label>Тариф<select class="input" name="plan" id="inv-plan"></select></label>
+          <label>Срок, дней<input class="input" name="days" type="number" min="0" value="30" /><small>0 — без срока</small></label>
+          <label>Активаций на код<input class="input" name="maxUses" type="number" min="0" value="1" /><small>0 — без лимита</small></label>
+          <label>Сколько кодов<input class="input" name="count" type="number" min="1" max="200" value="1" /></label>
+          <label>Свой код<input class="input" name="code" placeholder="Например, KINGS2026" /><small>Только если создаёшь один</small></label>
+          <label>Заметка<input class="input" name="note" placeholder="Для кого коды" /></label>
+          <label class="check"><input type="checkbox" name="free" checked /> Считать в бесплатные места</label>
+          <button class="btn primary" type="submit">Создать</button>
+        </form>
+        <div class="panel flush"><div id="inv-box" class="u-list"></div></div>
+      </section>
+
+      <!-- Тарифы -->
+      <section data-pane="plans" class="hidden">
+        <div class="a-head"><h1>Тарифы</h1></div>
+        <p class="muted">Лимит профилей 0 — без ограничений. Цены пока показываются пользователям на экране тарифов; оплату Stars и криптой подключим следующим шагом.</p>
+        <div id="plans-edit"></div>
+        <div class="row-actions"><button class="btn ghost" id="plan-add">Добавить тариф</button><button class="btn primary" id="plans-save">Сохранить тарифы</button></div>
+      </section>
+
+      <!-- Рассылка -->
+      <section data-pane="broadcast" class="hidden">
+        <div class="a-head"><h1>Рассылка</h1></div>
+        <form class="panel form-grid one" id="bc-form">
+          <label>Кому<select class="input" name="segment">
+            <option value="all">Всем пользователям</option>
+            <option value="active">С активной подпиской</option>
+            <option value="expired">Без активной подписки</option>
+            <option value="online">Кто онлайн сейчас</option>
+          </select></label>
+          <label>Сообщение<textarea class="input" name="text" rows="6" placeholder="Текст сообщения от бота"></textarea></label>
+          <button class="btn primary" type="submit">Отправить</button>
+        </form>
+      </section>
+
+      <!-- Настройки -->
+      <section data-pane="settings" class="hidden">
+        <div class="a-head"><h1>Настройки</h1></div>
+        <form class="panel form-grid one" id="set-form">
+          <label>Бесплатных мест всего<input class="input" name="freeSlots" type="number" min="0" /></label>
+          <label class="check"><input type="checkbox" name="registrationOpen" /> Регистрация открыта</label>
+          <label>Контакт для связи<input class="input" name="adminContact" placeholder="@username" /><small>Показывается на экранах инвайта и тарифов</small></label>
+          <button class="btn primary" type="submit">Сохранить</button>
+        </form>
+        <div class="panel"><h2>Адрес сервера</h2><p class="muted" id="pub-url"></p></div>
+      </section>
+
+      <!-- Журнал -->
+      <section data-pane="log" class="hidden">
+        <div class="a-head"><h1>Журнал</h1></div>
+        <div class="panel flush"><div id="log-box" class="u-list"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Карточка пользователя -->
+  <div id="sheet-bg" class="sheet-bg hidden"></div>
+  <div id="drawer" class="drawer hidden" role="dialog">
+    <div class="sheet-head"><b id="d-title"></b><button class="icon-btn" id="d-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
+    <div class="drawer-body" id="d-body"></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
