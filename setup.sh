@@ -3,11 +3,8 @@
 # Запуск:  bash setup.sh ДОМЕН BOT_TOKEN ADMIN_ID
 set -euo pipefail
 DOMAIN="${1:-app.lazybuyer.app}"; BOT_TOKEN="${2:-}"; ADMIN_ID="${3:-1658991749}"
-if [[ -z "$BOT_TOKEN" ]]; then
-  echo "Вставь токен бота (из BotFather) и нажми Enter:"
-  read -r BOT_TOKEN
-fi
-if [[ -z "$BOT_TOKEN" ]]; then echo "Токен не введён — отмена."; exit 1; fi
+# Токен не обязателен: если его нет, хаб поднимется в режиме настройки
+# и попросит вставить токен через веб-форму на https://$DOMAIN
 if [[ $EUID -ne 0 ]]; then echo "Запусти под root (sudo)"; exit 1; fi
 SRC="$(cd "$(dirname "$0")" && pwd)"
 

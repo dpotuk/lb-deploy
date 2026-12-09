@@ -31,8 +31,57 @@ const cfg = {
   noTunnel: env('NO_TUNNEL') === '1',
 };
 if (!cfg.botToken) {
-  console.error('❌ Не задан BOT_TOKEN в .env');
-  process.exit(1);
+  // Режим первичной настройки: токена ещё нет — поднимаем простую веб-форму,
+  // пользователь вставляет токен в браузере, мы сохраняем его в .env и перезапускаемся.
+  const ENV_PATH = path.join(__dirname, '..', '..', '.env');
+  const page = (msg = '', err = '') => `<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>LazyBuyer — настройка</title>
+<style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e0f1a;color:#eceefb;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
+.card{width:min(440px,92vw);background:#171a2b;border:1px solid #262a40;border-radius:18px;padding:28px}
+h1{font-size:1.3rem;margin:0 0 6px}p{color:#9aa0c0;margin:0 0 18px;font-size:.95rem}
+label{display:block;font-weight:600;margin:0 0 8px}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2d3250;background:#0e0f1a;color:#eceefb;font-size:16px;font-family:ui-monospace,monospace}
+button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:13px;background:#5b6cff;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+.err{background:#3a1420;border:1px solid #e5484d;color:#ffb4b9;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:.9rem}
+.ok{color:#43d17a}.hint{font-size:.82rem;color:#7a80a0;margin-top:12px}</style></head>
+<body><form class="card" method="post" action="/setup">
+<h1>LazyBuyer запускается 🛋</h1><p>Остался один шаг — вставь токен бота из BotFather.</p>
+${err ? `<div class="err">${err}</div>` : ''}${msg ? `<p class="ok">${msg}</p>` : ''}
+<label>Токен бота</label>
+<input name="token" placeholder="123456789:AA..." autocomplete="off" autofocus required>
+<button type="submit">Сохранить и запустить</button>
+<div class="hint">Токен сохраняется только на этом сервере, в файле .env. После сохранения сервис перезапустится за несколько секунд.</div>
+</form></body></html>`;
+
+  const setupApp = express();
+  setupApp.use(express.urlencoded({ extended: false }));
+  setupApp.get(['/', '/setup'], (req, res) => res.type('html').send(page()));
+  setupApp.post('/setup', async (req, res) => {
+    const token = String((req.body && req.body.token) || '').trim();
+    if (!/^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(token)) {
+      return res.type('html').send(page('', 'Это не похоже на токен бота. Скопируй его целиком из BotFather.'));
+    }
+    // проверяем токен у Telegram, чтобы не уйти в цикл перезапусков с нерабочим токеном
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/getMe`).then((x) => x.json());
+      if (!r || !r.ok) return res.type('html').send(page('', 'Telegram не принял этот токен. Проверь, что скопирован верный и целиком.'));
+    } catch (e) {
+      return res.type('html').send(page('', 'Не удалось проверить токен (нет связи с Telegram). Попробуй ещё раз.'));
+    }
+    try {
+      let txt = '';
+      try { txt = fs.readFileSync(ENV_PATH, 'utf8'); } catch (_) {}
+      txt = /^BOT_TOKEN=.*$/m.test(txt) ? txt.replace(/^BOT_TOKEN=.*$/m, `BOT_TOKEN=${token}`) : (txt + `\nBOT_TOKEN=${token}\n`);
+      fs.writeFileSync(ENV_PATH, txt);
+    } catch (e) {
+      return res.type('html').send(page('', 'Не удалось сохранить токен на сервере: ' + e.message));
+    }
+    res.type('html').send(page('Готово! Бот запускается, через 5–10 секунд обнови страницу — откроется приложение.'));
+    setTimeout(() => process.exit(0), 600); // systemd перезапустит уже с токеном
+  });
+  const setupSrv = http.createServer(setupApp);
+  setupSrv.listen(cfg.port, cfg.host, () => console.log(`⚙️  Режим настройки: открой сайт и вставь токен бота (http://${cfg.host}:${cfg.port})`));
+  return; // остальной хаб не запускаем, пока нет токена
 }
 if (!cfg.adminIds.length) console.warn('⚠️  ADMIN_IDS пуст — админки не будет. Напиши боту /start, он покажет твой ID.');
 
